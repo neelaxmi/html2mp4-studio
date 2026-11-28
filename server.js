@@ -128,6 +128,44 @@ app.get('/api/jobs/:id', (req, res) => {
   res.json(job);
 });
 
+
+app.post('/api/render-direct', upload.single('project'), async (req, res) => {
+  const id = crypto.randomUUID();
+  const folder = path.join(WORK, id);
+  const outputPath = path.join(OUTPUT, id + '.mp4');
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Choose an HTML or ZIP file first.' });
+    fs.mkdirSync(folder, { recursive: true });
+    const name = req.file.originalname.toLowerCase();
+    if (name.endsWith('.zip')) safeExtract(req.file.buffer, folder);
+    else if (name.endsWith('.html') || name.endsWith('.htm')) fs.writeFileSync(path.join(folder, 'index.html'), req.file.buffer);
+    else return res.status(400).json({ error: 'Only .html, .htm and .zip files are supported.' });
+    const htmlPath = findHtml(folder);
+    if (!htmlPath) return res.status(400).json({ error: 'No HTML file was found in this project.' });
+    const settings = {
+      fps: Math.min(60, Math.max(1, Number(req.body.fps) || 30)),
+      width: 1920, height: 1080,
+      duration: Math.min(180, Math.max(1, Number(req.body.duration) || 10))
+    };
+    console.log('[render-direct] starting', id, req.file.originalname);
+    await renderHtmlToMp4({ folder, htmlPath, outputPath, settings,
+      onProgress: (progress, message) => console.log('[render-direct]', id, progress, message)
+    });
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('Content-Disposition', 'attachment; filename="html2mp4-export.mp4"');
+    res.sendFile(outputPath, error => {
+      fs.rmSync(folder, { recursive: true, force: true });
+      fs.rmSync(outputPath, { force: true });
+      if (error) console.error('[render-direct] send failed', error);
+    });
+  } catch (error) {
+    console.error('[render-direct] failed', error);
+    fs.rmSync(folder, { recursive: true, force: true });
+    fs.rmSync(outputPath, { force: true });
+    if (!res.headersSent) res.status(500).json({ error: error.message || 'Rendering failed.' });
+  }
+});
+
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'HTML2MP4 Studio' }));
 
 if (require.main === module) {
