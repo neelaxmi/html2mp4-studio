@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HTML2MP4 Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <main class="shell">
+    <header class="topbar"><a class="brand" href="/"> <span class="brand-mark">H</span> HTML2MP4 <span>STUDIO</span></a><span class="status"><i></i> LOCAL RENDER ENGINE</span></header>
+    <section class="hero">
+      <p class="eyebrow">BROWSER-POWERED VIDEO EXPORT</p>
+      <h1>Turn your <em>HTML animations</em><br>into MP4 videos.</h1>
+      <p class="sub">Upload an HTML project or ZIP. Preview it, render every frame in Chromium, and export a clean 1080p MP4.</p>
+    </section>
+    <section class="workspace">
+      <div class="panel upload-panel">
+        <div class="panel-head"><div><span class="step">01</span><h2>Project source</h2></div><span class="muted">HTML / ZIP · 100 MB max</span></div>
+        <label class="dropzone" id="dropzone" for="project">
+          <input id="project" type="file" accept=".html,.htm,.zip">
+          <span class="upload-icon">↑</span><strong>Drop your project here</strong><span>or <u>browse files</u></span>
+          <small id="file-name">Your ZIP should include an index.html and its assets.</small>
+        </label>
+        <button class="button primary" id="upload-btn">Upload &amp; prepare preview <span>↗</span></button>
+        <div class="settings">
+          <div class="panel-head compact"><div><span class="step">02</span><h2>Render settings</h2></div><span class="muted">1080p output</span></div>
+          <div class="setting-grid">
+            <label>Frame rate<select id="fps"><option value="30">30 FPS</option><option value="60">60 FPS</option><option value="24">24 FPS</option></select></label>
+            <label>Duration (seconds)<input id="duration" type="number" min="1" max="180" value="10"></label>
+          </div>
+          <p class="hint">If your page exposes getInfo() and seekToFrame(frame), its own frame count and FPS are used automatically.</p>
+          <button class="button render" id="render-btn" disabled>Render MP4 <span>▶</span></button>
+        </div>
+      </div>
+      <div class="panel preview-panel">
+        <div class="panel-head"><div><span class="step">03</span><h2>Live preview</h2></div><span class="preview-tag" id="preview-state">WAITING FOR PROJECT</span></div>
+        <div class="preview-frame" id="preview-frame"><div class="empty"><span>▧</span><strong>Your preview appears here</strong><small>Upload an HTML or ZIP project to begin.</small></div></div>
+        <div class="progress-wrap" id="progress-wrap" hidden>
+          <div class="progress-top"><strong id="job-status">Preparing render…</strong><span id="progress-value">0%</span></div>
+          <div class="progress-track"><div id="progress-bar"></div></div><p id="job-message" class="hint">Waiting for renderer…</p>
+        </div>
+        <div id="download-area" hidden><a class="button download" id="download-link" download="html2mp4-export.mp4">Download MP4 ↓</a></div>
+        <div class="preview-foot"><span>● Chromium capture</span><span>● H.264 / MP4</span><span>● 1920 × 1080 max</span></div>
+      </div>
+    </section>
+    <footer>HTML2MP4 STUDIO <span>Render locally. Keep control of your files.</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
