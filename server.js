@@ -9,7 +9,7 @@ const { renderHtmlToMp4 } = require('./renderer');
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
-const DATA = path.join(ROOT, 'data');
+const DATA = process.env.VERCEL ? path.join('/tmp', 'html2mp4-studio') : path.join(ROOT, 'data');
 const WORK = path.join(DATA, 'work');
 const OUTPUT = path.join(DATA, 'output');
 for (const dir of [DATA, WORK, OUTPUT]) fs.mkdirSync(dir, { recursive: true });
@@ -130,7 +130,12 @@ app.get('/api/jobs/:id', (req, res) => {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'HTML2MP4 Studio' }));
 
-app.listen(PORT, () => {
-  console.log('HTML2MP4 Studio running at http://localhost:' + PORT);
-  console.log('Chromium + FFmpeg renderer is ready for local jobs.');
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log('HTML2MP4 Studio running at http://localhost:' + PORT);
+    console.log('Chromium + FFmpeg renderer is ready for local jobs.');
+  });
+}
+
+// Vercel's Express runtime invokes the exported app as a serverless handler.
+module.exports = app;
