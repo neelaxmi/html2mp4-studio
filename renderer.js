@@ -56,7 +56,7 @@ async function renderHtmlToMp4({ folder, htmlPath, outputPath, settings, onProgr
         throw new Error('getInfo() must return valid fps, numberOfFrames, width and height values.');
       }
       fps = Math.min(60, Math.max(1, Math.round(info.fps)));
-      frames = Math.min(180 * fps, Math.floor(info.numberOfFrames));
+      frames = Math.min(Math.max(1, Math.floor(settings.duration * fps)), Math.floor(info.numberOfFrames));
       width = Math.min(1920, Math.max(2, Math.floor(info.width)));
       height = Math.min(1080, Math.max(2, Math.floor(info.height)));
     }
