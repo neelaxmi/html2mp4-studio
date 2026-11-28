@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deterministic HTML2MP4 example</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b16;color:white;font-family:Arial,sans-serif}
+#scene{width:1920px;height:1080px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1d3260,#080b16 65%)}
+h1{position:absolute;top:300px;width:100%;text-align:center;font-size:100px;letter-spacing:8px;margin:0}
+p{position:absolute;top:460px;width:100%;text-align:center;color:#83e9e0;font-size:36px;letter-spacing:12px}
+.orb{position:absolute;width:260px;height:260px;border-radius:50%;background:linear-gradient(135deg,#65e8df,#7b72ff);filter:blur(1px);left:830px;top:650px;box-shadow:0 0 100px #6e9fff88}
+</style>
+</head>
+<body><div id="scene"><h1 id="title">HTML TO VIDEO</h1><p id="subtitle">FRAME BY FRAME RENDER</p><div class="orb" id="orb"></div></div>
+<script>
+const fps=30, numberOfFrames=180;
+window.getInfo=()=>({fps,numberOfFrames,width:1920,height:1080});
+window.seekToFrame=frame=>{
+  const t=frame/numberOfFrames;
+  document.getElementById('title').style.transform='translateY('+Math.sin(t*Math.PI*2)*35+'px)';
+  document.getElementById('title').style.opacity=String(.65+.35*Math.sin(t*Math.PI*2));
+  document.getElementById('orb').style.transform='translate('+Math.sin(t*Math.PI*2)*360+'px,'+Math.cos(t*Math.PI*2)*35+'px) scale('+(0.75+0.25*Math.sin(t*Math.PI*2)) + ')';
+  document.getElementById('subtitle').style.letterSpacing=(8+Math.sin(t*Math.PI*2)*4)+'px';
+};
+window.seekToFrame(0);
+</script></body></html>
