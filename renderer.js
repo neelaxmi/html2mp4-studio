@@ -1,7 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const { once } = require('events');
-const puppeteer = require('puppeteer');
+
 const ffmpegPath = require('ffmpeg-static');
 const { spawn } = require('child_process');
 
@@ -15,7 +15,15 @@ async function renderHtmlToMp4({ folder, htmlPath, outputPath, settings, onProgr
   let ffmpeg;
   try {
     onProgress(1, 'Launching Chromium…');
-    browser = await puppeteer.launch({
+    const isVercel = Boolean(process.env.VERCEL);
+    const puppeteer = require(isVercel ? 'puppeteer-core' : 'puppeteer');
+    const chromium = isVercel ? (await import('@sparticuz/chromium')).default : null;
+    browser = await puppeteer.launch(isVercel ? {
+      args: chromium.args,
+      defaultViewport: chromium.defaultViewport,
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless
+    } : {
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--allow-file-access-from-files']
     });
